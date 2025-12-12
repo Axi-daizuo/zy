@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>About Us - Campus Callisto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/uikit.min.css" />
+  <link rel="stylesheet" href="css/fontawesome.all.css" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      background: #1f1f1f;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #ffffff;
+    }
+    .metro-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .metro-header {
+      height: 56px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0072c6;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+    .metro-header-title {
+      font-size: 22px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .metro-header-actions a {
+      color: #e5e7eb;
+      font-size: 14px;
+      margin-left: 16px;
+      text-decoration: none;
+    }
+    .metro-header-actions a:hover { color: #ffffff; }
+    .metro-main {
+      flex: 1;
+      overflow: auto;
+      padding: 32px;
+    }
+    .metro-tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-auto-rows: 280px;
+      grid-gap: 20px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .metro-tile {
+      position: relative;
+      padding: 12px 14px;
+      color: #ffffff;
+      overflow: hidden;
+      cursor: default;
+    }
+    .metro-tile h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .metro-tile p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .metro-tile .metro-icon {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      font-size: 28px;
+      opacity: 0.2;
+    }
+    .metro-tile.large {
+      grid-row: span 2;
+    }
+    .metro-tile.wide {
+      grid-column: span 2;
+    }
+    .metro-color-blue { background: #0072c6; }
+    .metro-color-green { background: #008a00; }
+    .metro-color-orange { background: #d24726; }
+    .metro-color-purple { background: #603cba; }
+    .metro-color-teal { background: #008299; }
+    .metro-color-gray { background: #444444; }
+    .metro-img-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.25;
+    }
+    .metro-tile.large p {
+      font-size: 14px;
+    }
+    .metro-footer {
+      padding: 8px 32px 16px;
+      font-size: 12px;
+      color: #9ca3af;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="metro-shell">
+    <header class="metro-header">
+      <div class="metro-header-title">
+        <span class="fa-solid fa-school"></span>
+        <span>Campus Hub</span>
+      </div>
+      <div class="metro-header-actions">
+        <a href="board.html"><span class="fa-solid fa-arrow-left"></span> Back to Board</a>
+      </div>
+    </header>
+
+    <main class="metro-main">
+      <div class="metro-tiles">
+        <div class="metro-tile wide metro-color-blue">
+          <img class="metro-img-overlay" src="images/campus-1.jpg" alt="Campus view" />
+          <h3>About Me</h3>
+          <p>
+            This is a lightweight campus information board focused on lost &amp; found, campus notices,
+            and activity announcements, so students and staff can share and discover important updates in one place.
+          </p>
+          <span class="metro-icon fa-solid fa-circle-info"></span>
+        </div>
+
+        <div class="metro-tile large metro-color-green">
+          <h3>Our Mission</h3>
+          <p>We want to make campus information flow smoother with a simple front-end app:</p>
+          <ul style="margin: 4px 0 0 18px; padding: 0; font-size: 13px; line-height: 1.6;">
+            <li>Help lost items return to their owners faster</li>
+            <li>Make campus activities easier to discover</li>
+            <li>Ensure important notices are not ignored</li>
+          </ul>
+          <span class="metro-icon fa-solid fa-seedling"></span>
+        </div>
+
+        <div class="metro-tile metro-color-orange">
+          <h3>Lost &amp; Found</h3>
+          <p>
+            A clean lost-and-found section with image upload, local storage and public display,
+            so students can quickly report and search for items.
+          </p>
+          <span class="metro-icon fa-solid fa-bag-shopping"></span>
+        </div>
+
+        <div class="metro-tile metro-color-teal">
+          <h3>Campus Notices</h3>
+          <p>
+            Administrators can publish campus-wide announcements, while the public board shows them as
+            clear, readable cards.
+          </p>
+          <span class="metro-icon fa-solid fa-bullhorn"></span>
+        </div>
+
+        <div class="metro-tile metro-color-purple">
+          <h3>Activities</h3>
+          <p>
+            Campus events support rich text and pictures, with a dedicated A4-style detail page
+            that is suitable for printing or large-screen display.
+          </p>
+          <span class="metro-icon fa-solid fa-calendar-days"></span>
+        </div>
+
+        <div class="metro-tile metro-color-gray">
+          <h3>Technology</h3>
+          <p>
+            Pure front-end implementation: HTML, CSS, and JavaScript.
+          </p>
+          <span class="metro-icon fa-solid fa-code"></span>
+        </div>
+
+        <div class="metro-tile wide metro-color-green">
+          <img class="metro-img-overlay" src="images/campus-2.jpg" alt="Students on campus" />
+          <h3>Get Involved</h3>
+          <p>
+            You are free to extend this project: connect a real backend, integrate campus SSO,
+            or add new modules to turn Callisto into a true information hub for your campus.
+          </p>
+          <span class="metro-icon fa-solid fa-users"></span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="metro-footer">
+      <span class="fa-regular fa-copyright"></span>
+      <span> Callisto Campus Demo. All content on this page is static and for demo use only.</span>
+    </footer>
+  </div>
+
+  <script src="js/uikit.min.js"></script>
+  <script src="js/uikit-icons.min.js"></script>
+  <script src="js/fontawesome.all.js"></script>
+</body>
+</html>

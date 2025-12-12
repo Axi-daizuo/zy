@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Campus Lost &amp; Found - Register</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/layui.css" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef2ff;
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    }
+    .auth-card {
+      width: 380px;
+      padding: 32px 32px 24px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      border-radius: 8px;
+    }
+    .auth-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .auth-subtitle {
+      font-size: 13px;
+      color: #64748b;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .auth-footer {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #64748b;
+      text-align: center;
+    }
+    .auth-footer a { color: #2563eb; }
+    .error-text {
+      color: #dc2626;
+      font-size: 12px;
+      margin-bottom: 8px;
+      min-height: 16px;
+    }
+    .success-text {
+      color: #16a34a;
+      font-size: 12px;
+      margin-bottom: 8px;
+      min-height: 16px;
+    }
+    .top-links {
+      position: fixed;
+      top: 16px;
+      right: 24px;
+      font-size: 13px;
+    }
+    .top-links a {
+      color: #475569;
+      margin-left: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-links">
+    <a href="board.html">Public Board</a>
+    <a href="login.html">Back to login</a>
+  </div>
+  <div class="auth-card">
+    <div class="auth-title">Create Admin Account</div>
+    <div class="auth-subtitle">Register a new administrator for the system</div>
+    <div id="success" class="success-text"></div>
+    <div id="error" class="error-text"></div>
+    <form class="layui-form" id="registerForm">
+      <div class="layui-form-item">
+        <label class="layui-form-label">Username</label>
+        <div class="layui-input-block">
+          <input type="text" name="username" required lay-verify="required" placeholder="Choose a username" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Password</label>
+        <div class="layui-input-block">
+          <input type="password" name="password" required lay-verify="required" placeholder="Create a password" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Confirm</label>
+        <div class="layui-input-block">
+          <input type="password" name="confirm" required lay-verify="required" placeholder="Repeat the password" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <div class="layui-input-block">
+          <button class="layui-btn layui-btn-fluid" lay-submit lay-filter="registerSubmit">Create account</button>
+        </div>
+      </div>
+    </form>
+    <div class="auth-footer">
+      Already have an account?
+      <a href="login.html">Return to login</a>
+    </div>
+  </div>
+
+  <script src="js/jquery.js"></script>
+  <script src="js/layui.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    layui.use(["form"], function () {
+      var form = layui.form;
+      var $ = layui.jquery || window.jQuery;
+
+      form.on("submit(registerSubmit)", function (data) {
+        var errorBox = document.getElementById("error");
+        var successBox = document.getElementById("success");
+        errorBox.textContent = "";
+        successBox.textContent = "";
+        if (data.field.password !== data.field.confirm) {
+          errorBox.textContent = "Passwords do not match.";
+          return false;
+        }
+        try {
+          LFApp.registerUser(data.field.username, data.field.password);
+          successBox.textContent = "Account created successfully. You can now sign in.";
+          setTimeout(function () {
+            window.location.href = "login.html";
+          }, 1200);
+        } catch (e) {
+          errorBox.textContent = e.message || "Registration failed.";
+        }
+        return false;
+      });
+    });
+  </script>
+</body>
+</html>

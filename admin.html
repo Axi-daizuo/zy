@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Campus Lost &amp; Found - Admin Console</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/layui.css" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+      background: #f3f4f6;
+    }
+    .hplus-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .hplus-header {
+      height: 56px;
+      background: #1f2937;
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.4);
+    }
+    .hplus-header-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .hplus-header-actions a {
+      color: #e5e7eb;
+      font-size: 13px;
+      margin-left: 16px;
+    }
+    .hplus-main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    .hplus-sidebar {
+      width: 200px;
+      background: #111827;
+      color: #9ca3af;
+      padding-top: 16px;
+    }
+    .hplus-sidebar h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 0 16px 8px;
+      color: #6b7280;
+    }
+    .hplus-sidebar ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .hplus-sidebar li a {
+      display: block;
+      padding: 10px 18px;
+      color: #d1d5db;
+      font-size: 14px;
+    }
+    .hplus-sidebar li a.active,
+    .hplus-sidebar li a:hover {
+      background: #1f2937;
+      color: #ffffff;
+    }
+    .hplus-content {
+      flex: 1;
+      padding: 16px 20px;
+      overflow: auto;
+    }
+    .hplus-content-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .hplus-content-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="hplus-wrapper">
+    <header class="hplus-header">
+      <div class="hplus-header-title">Campus Lost &amp; Found - Admin Console</div>
+      <div class="hplus-header-actions">
+        <a href="board.html">Public board</a>
+        <a href="javascript:void(0);" id="btnLogout">Sign out</a>
+      </div>
+    </header>
+    <div class="hplus-main">
+      <aside class="hplus-sidebar">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="#" id="navItems" class="active">Lost &amp; found items</a></li>
+          <li><a href="#" id="navNotices">Campus notices</a></li>
+          <li><a href="#" id="navActivities">Campus activities</a></li>
+        </ul>
+      </aside>
+      <main class="hplus-content">
+        <div id="sectionItems">
+          <div class="hplus-content-header">
+            <h2>Lost &amp; found items</h2>
+            <button class="layui-btn layui-btn-sm" id="btnAddItem">Add item</button>
+          </div>
+          <table class="layui-hide" id="itemsTable" lay-filter="itemsTableFilter"></table>
+        </div>
+        <div id="sectionNotices" style="display:none;">
+          <div class="hplus-content-header">
+            <h2>Campus notices</h2>
+            <button class="layui-btn layui-btn-sm" id="btnAddNotice">Add notice</button>
+          </div>
+          <table class="layui-hide" id="noticesTable" lay-filter="noticesTableFilter"></table>
+        </div>
+        <div id="sectionActivities" style="display:none;">
+          <div class="hplus-content-header">
+            <h2>Campus activities</h2>
+            <button class="layui-btn layui-btn-sm" id="btnAddActivity">Add activity</button>
+          </div>
+          <table class="layui-hide" id="activitiesTable" lay-filter="activitiesTableFilter"></table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="text/html" id="rowToolbar">
+    <a class="layui-btn layui-btn-xs" lay-event="edit">Edit</a>
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">Delete</a>
+  </script>
+
+  <div id="editDialog" style="display:none;padding:16px 20px;">
+    <form class="layui-form" lay-filter="editForm">
+      <input type="hidden" name="id" />
+      <div class="layui-form-item">
+        <label class="layui-form-label">Title</label>
+        <div class="layui-input-block">
+          <input type="text" name="title" required lay-verify="required" placeholder="Short title" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Category</label>
+        <div class="layui-input-block">
+          <input type="text" name="category" placeholder="e.g. Bag, Electronics" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Location</label>
+        <div class="layui-input-block">
+          <input type="text" name="location" placeholder="Where it was lost or found" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Date</label>
+        <div class="layui-input-block">
+          <input type="text" name="dateLost" placeholder="YYYY-MM-DD" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Status</label>
+        <div class="layui-input-block">
+          <select name="status">
+            <option value="Lost">Lost</option>
+            <option value="Found">Found</option>
+            <option value="Claimed">Claimed</option>
+          </select>
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Contact</label>
+        <div class="layui-input-block">
+          <input type="text" name="contact" placeholder="Email or phone number" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">Description</label>
+        <div class="layui-input-block">
+          <textarea name="description" placeholder="Short description" class="layui-textarea"></textarea>
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Image</label>
+        <div class="layui-input-block">
+          <input type="file" id="imageFile" accept="image/*" />
+          <input type="hidden" name="imageName" />
+          <input type="hidden" name="imageData" />
+          <img id="imagePreview" style="max-width:120px;margin-top:8px;display:none;" />
+        </div>
+      </div>
+      <div class="layui-form-item" style="text-align:right;">
+        <button class="layui-btn" lay-submit lay-filter="saveItem">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="activityDialog" style="display:none;padding:16px 20px;">
+    <form class="layui-form" lay-filter="activityForm">
+      <input type="hidden" name="id" />
+      <div class="layui-form-item">
+        <label class="layui-form-label">Title</label>
+        <div class="layui-input-block">
+          <input type="text" name="title" required lay-verify="required" placeholder="Activity title" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Time</label>
+        <div class="layui-input-block">
+          <input type="text" id="activityTime" name="time" placeholder="YYYY-MM-DD HH:mm" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">Content</label>
+        <div class="layui-input-block">
+          <textarea name="content" placeholder="Activity description" class="layui-textarea"></textarea>
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Image</label>
+        <div class="layui-input-block">
+          <input type="file" id="activityImageFile" accept="image/*" />
+          <input type="hidden" name="imageName" />
+          <input type="hidden" name="imageData" />
+          <img id="activityImagePreview" style="max-width:120px;margin-top:8px;display:none;" />
+        </div>
+      </div>
+      <div class="layui-form-item" style="text-align:right;">
+        <button class="layui-btn" lay-submit lay-filter="saveActivity">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="noticeDialog" style="display:none;padding:16px 20px;">
+    <form class="layui-form" lay-filter="noticeForm">
+      <input type="hidden" name="id" />
+      <div class="layui-form-item">
+        <label class="layui-form-label">Title</label>
+        <div class="layui-input-block">
+          <input type="text" name="title" required lay-verify="required" placeholder="Notice title" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">Content</label>
+        <div class="layui-input-block">
+          <textarea name="content" placeholder="Notice content" class="layui-textarea"></textarea>
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">Time</label>
+        <div class="layui-input-block">
+          <input type="text" id="noticeTime" name="publishTime" placeholder="YYYY-MM-DD HH:mm" autocomplete="off" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item" style="text-align:right;">
+        <button class="layui-btn" lay-submit lay-filter="saveNotice">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/jquery.js"></script>
+  <script src="js/layui.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if (!LFApp.isAuthenticated()) {
+      LFApp.requireAuth("admin.html");
+    }
+
+    layui.use(["table", "layer", "form", "laydate"], function () {
+      var table = layui.table;
+      var layer = layui.layer;
+      var form = layui.form;
+      var laydate = layui.laydate;
+      var $ = layui.jquery || window.jQuery;
+
+      function generateUuid() {
+        var d = Date.now();
+        if (window.performance && typeof window.performance.now === "function") {
+          d += window.performance.now();
+        }
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+          var r = (d + Math.random() * 16) % 16 | 0;
+          d = Math.floor(d / 16);
+          return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+        });
+      }
+
+      function bindImageInput() {
+        $("#imageFile").off("change").on("change", function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var base64 = ev.target && ev.target.result ? ev.target.result : "";
+            if (!base64) return;
+            var name = file.name || "";
+            var ext = "";
+            var dot = name.lastIndexOf(".");
+            if (dot !== -1) {
+              ext = name.substring(dot);
+            }
+            var uuid = generateUuid();
+            var filename = uuid + ext;
+            var $form = $("#editDialog").find("form");
+            $form.find("input[name='imageName']").val(filename);
+            $form.find("input[name='imageData']").val(base64);
+            $("#imagePreview").attr("src", base64).show();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function bindActivityImageInput() {
+        $("#activityImageFile").off("change").on("change", function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var base64 = ev.target && ev.target.result ? ev.target.result : "";
+            if (!base64) return;
+            var name = file.name || "";
+            var ext = "";
+            var dot = name.lastIndexOf(".");
+            if (dot !== -1) {
+              ext = name.substring(dot);
+            }
+            var uuid = generateUuid();
+            var filename = uuid + ext;
+            var $form = $("#activityDialog").find("form");
+            $form.find("input[name='imageName']").val(filename);
+            $form.find("input[name='imageData']").val(base64);
+            $("#activityImagePreview").attr("src", base64).show();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function switchSection(section) {
+        if (section === "notices") {
+          $("#sectionItems").hide();
+          $("#sectionNotices").show();
+          $("#sectionActivities").hide();
+          $("#navItems").removeClass("active");
+          $("#navActivities").removeClass("active");
+          $("#navNotices").addClass("active");
+        } else if (section === "activities") {
+          $("#sectionItems").hide();
+          $("#sectionNotices").hide();
+          $("#sectionActivities").show();
+          $("#navItems").removeClass("active");
+          $("#navNotices").removeClass("active");
+          $("#navActivities").addClass("active");
+        } else {
+          $("#sectionItems").show();
+          $("#sectionNotices").hide();
+          $("#sectionActivities").hide();
+          $("#navNotices").removeClass("active");
+          $("#navActivities").removeClass("active");
+          $("#navItems").addClass("active");
+        }
+      }
+
+      function reloadTable() {
+        table.reload("itemsTable", {
+          data: LFApp.getItems()
+        });
+      }
+
+      function reloadNoticesTable() {
+        var data = LFApp.getNotices ? LFApp.getNotices() : [];
+        table.reload("noticesTable", {
+          data: data
+        });
+      }
+
+      function reloadActivitiesTable() {
+        var data = LFApp.getActivities ? LFApp.getActivities() : [];
+        table.reload("activitiesTable", {
+          data: data
+        });
+      }
+
+      table.render({
+        elem: "#itemsTable",
+        id: "itemsTable",
+        height: "full-160",
+        page: {
+          layout: ["prev", "page", "next", "limit"],
+          prev: "Prev",
+          next: "Next"
+        },
+        toolbar: false,
+        cols: [[
+          { field: "id", title: "ID", width: 80, sort: true },
+          { field: "title", title: "Title", minWidth: 160 },
+          { field: "category", title: "Category", width: 120 },
+          { field: "location", title: "Location", minWidth: 160 },
+          { field: "dateLost", title: "Date", width: 110 },
+          { field: "status", title: "Status", width: 100 },
+          { field: "contact", title: "Contact", minWidth: 160 },
+          { fixed: "right", title: "Actions", toolbar: "#rowToolbar", width: 160 }
+        ]],
+        data: LFApp.getItems()
+      });
+
+      table.render({
+        elem: "#noticesTable",
+        id: "noticesTable",
+        height: "full-160",
+        page: {
+          layout: ["prev", "page", "next", "limit"],
+          prev: "Prev",
+          next: "Next"
+        },
+        toolbar: false,
+        cols: [[
+          { field: "id", title: "ID", width: 80, sort: true },
+          { field: "title", title: "Title", minWidth: 200 },
+          { field: "publishTime", title: "Time", width: 170 },
+          { field: "createdBy", title: "Created by", width: 120 },
+          { fixed: "right", title: "Actions", toolbar: "#rowToolbar", width: 160 }
+        ]],
+        data: LFApp.getNotices ? LFApp.getNotices() : []
+      });
+
+      table.render({
+        elem: "#activitiesTable",
+        id: "activitiesTable",
+        height: "full-160",
+        page: {
+          layout: ["prev", "page", "next", "limit"],
+          prev: "Prev",
+          next: "Next"
+        },
+        toolbar: false,
+        cols: [[
+          { field: "id", title: "ID", width: 80, sort: true },
+          { field: "title", title: "Title", minWidth: 200 },
+          { field: "time", title: "Time", width: 170 },
+          { field: "createdBy", title: "Created by", width: 120 },
+          { fixed: "right", title: "Actions", toolbar: "#rowToolbar", width: 160 }
+        ]],
+        data: LFApp.getActivities ? LFApp.getActivities() : []
+      });
+
+      function openEditDialog(row) {
+        var title = row ? "Edit item" : "Add item";
+        $("#editDialog").show();
+        layer.open({
+          type: 1,
+          title: title,
+          area: ["480px", "520px"],
+          content: $("#editDialog"),
+          end: function () {
+            $("#editDialog").hide();
+          }
+        });
+        var initial = row || {
+          id: "",
+          title: "",
+          category: "",
+          location: "",
+          dateLost: new Date().toISOString().slice(0, 10),
+          status: "Lost",
+          contact: "",
+          description: ""
+        };
+        initial.imageName = row && row.imageName ? row.imageName : "";
+        initial.imageData = row && row.imageData ? row.imageData : "";
+        form.val("editForm", initial);
+        if (initial.imageData) {
+          $("#imagePreview").attr("src", initial.imageData).show();
+        } else if (initial.imageName) {
+          $("#imagePreview").attr("src", "images/" + initial.imageName).show();
+        } else {
+          $("#imagePreview").attr("src", "").hide();
+        }
+        $("#imageFile").val("");
+        bindImageInput();
+      }
+
+      function openNoticeDialog(row) {
+        var title = row ? "Edit notice" : "Add notice";
+        $("#noticeDialog").show();
+        layer.open({
+          type: 1,
+          title: title,
+          area: ["480px", "420px"],
+          content: $("#noticeDialog"),
+          end: function () {
+            $("#noticeDialog").hide();
+          }
+        });
+        var nowFull = new Date().toISOString().replace("T", " ").slice(0, 16);
+        var initial = row || {
+          id: "",
+          title: "",
+          content: "",
+          publishTime: nowFull
+        };
+        form.val("noticeForm", initial);
+        laydate.render({
+          elem: "#noticeTime",
+          type: "datetime",
+          value: initial.publishTime || nowFull,
+          format: "yyyy-MM-dd HH:mm"
+        });
+      }
+
+      function openActivityDialog(row) {
+        var title = row ? "Edit activity" : "Add activity";
+        $("#activityDialog").show();
+        layer.open({
+          type: 1,
+          title: title,
+          area: ["520px", "620px"],
+          content: $("#activityDialog"),
+          end: function () {
+            $("#activityDialog").hide();
+          }
+        });
+        var nowFull = new Date().toISOString().replace("T", " ").slice(0, 16);
+        var initial = row || {
+          id: "",
+          title: "",
+          time: nowFull,
+          content: "",
+          imageName: "",
+          imageData: ""
+        };
+        form.val("activityForm", initial);
+        if (initial.imageData) {
+          $("#activityImagePreview").attr("src", initial.imageData).show();
+        } else if (initial.imageName) {
+          $("#activityImagePreview").attr("src", "images/" + initial.imageName).show();
+        } else {
+          $("#activityImagePreview").attr("src", "").hide();
+        }
+        $("#activityImageFile").val("");
+        bindActivityImageInput();
+        laydate.render({
+          elem: "#activityTime",
+          type: "datetime",
+          value: initial.time || nowFull,
+          format: "yyyy-MM-dd HH:mm"
+        });
+      }
+
+      $("#btnAddItem").on("click", function () {
+        openEditDialog(null);
+      });
+
+      $("#btnAddNotice").on("click", function () {
+        openNoticeDialog(null);
+      });
+
+      $("#btnAddActivity").on("click", function () {
+        openActivityDialog(null);
+      });
+
+      $("#navItems").on("click", function (e) {
+        e.preventDefault();
+        switchSection("items");
+      });
+
+      $("#navNotices").on("click", function (e) {
+        e.preventDefault();
+        switchSection("notices");
+      });
+
+      $("#navActivities").on("click", function (e) {
+        e.preventDefault();
+        switchSection("activities");
+      });
+
+      table.on("tool(itemsTableFilter)", function (obj) {
+        var data = obj.data;
+        if (obj.event === "edit") {
+          openEditDialog(data);
+        } else if (obj.event === "del") {
+          layer.confirm("Are you sure you want to delete this item?", { icon: 3, title: "Confirm" }, function (index) {
+            LFApp.deleteItem(data.id);
+            reloadTable();
+            layer.close(index);
+          });
+        }
+      });
+
+      table.on("tool(activitiesTableFilter)", function (obj) {
+        var data = obj.data;
+        if (obj.event === "edit") {
+          openActivityDialog(data);
+        } else if (obj.event === "del") {
+          layer.confirm("Are you sure you want to delete this activity?", { icon: 3, title: "Confirm" }, function (index) {
+            if (LFApp.deleteActivity) {
+              LFApp.deleteActivity(data.id);
+            }
+            reloadActivitiesTable();
+            layer.close(index);
+          });
+        }
+      });
+
+      table.on("tool(noticesTableFilter)", function (obj) {
+        var data = obj.data;
+        if (obj.event === "edit") {
+          openNoticeDialog(data);
+        } else if (obj.event === "del") {
+          layer.confirm("Are you sure you want to delete this notice?", { icon: 3, title: "Confirm" }, function (index) {
+            if (LFApp.deleteNotice) {
+              LFApp.deleteNotice(data.id);
+            }
+            reloadNoticesTable();
+            layer.close(index);
+          });
+        }
+      });
+
+      form.on("submit(saveItem)", function (data) {
+        var field = data.field;
+        if (field.id) {
+          LFApp.updateItem(field.id, field);
+        } else {
+          LFApp.addItem(field);
+        }
+        reloadTable();
+        layer.closeAll();
+        return false;
+      });
+
+      form.on("submit(saveActivity)", function (data) {
+        var field = data.field;
+        if (field.id) {
+          if (LFApp.updateActivity) {
+            LFApp.updateActivity(field.id, field);
+          }
+        } else {
+          if (LFApp.addActivity) {
+            LFApp.addActivity(field);
+          }
+        }
+        reloadActivitiesTable();
+        layer.closeAll();
+        return false;
+      });
+
+      form.on("submit(saveNotice)", function (data) {
+        var field = data.field;
+        if (field.id) {
+          if (LFApp.updateNotice) {
+            LFApp.updateNotice(field.id, field);
+          }
+        } else {
+          if (LFApp.addNotice) {
+            LFApp.addNotice(field);
+          }
+        }
+        reloadNoticesTable();
+        layer.closeAll();
+        return false;
+      });
+
+      $("#btnLogout").on("click", function () {
+        LFApp.logout();
+        window.location.href = "login.html";
+      });
+
+      switchSection("items");
+    });
+  </script>
+</body>
+</html>

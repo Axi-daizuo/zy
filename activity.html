@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Campus Activity Detail</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/uikit.min.css" />
+  <link rel="stylesheet" href="css/fontawesome.all.css" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      background: #e5e7eb;
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    }
+    .lf-header {
+      background: #111827;
+      color: #f9fafb;
+      padding: 12px 0;
+    }
+    .lf-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .lf-header-title {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lf-header-back a {
+      color: #e5e7eb;
+      font-size: 14px;
+    }
+    .lf-header-back a:hover { color: #ffffff; }
+    .lf-activity-page {
+      min-height: calc(100vh - 48px);
+      display: flex;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+    .lf-activity-sheet {
+      background: #ffffff;
+      width: 794px; /* A4 宽度 */
+      margin: 0 auto;
+      min-height: 400px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.4);
+      border-radius: 4px;
+      padding: 32px 40px;
+    }
+    .lf-activity-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0;
+    }
+    .lf-activity-meta {
+      margin-top: 8px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .lf-activity-image {
+      margin-top: 24px;
+    }
+    .lf-activity-image img {
+      max-width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+    .lf-activity-content {
+      margin-top: 24px;
+      font-size: 15px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .lf-activity-empty {
+      text-align: center;
+      color: #6b7280;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <div class="lf-header">
+    <div class="uk-container lf-header-inner">
+      <div class="lf-header-title">
+        <span class="fa-solid fa-calendar-days"></span>
+        <span>Campus Activity Detail</span>
+      </div>
+      <div class="lf-header-back">
+        <a href="board.html"><span class="fa-solid fa-arrow-left"></span> Back to board</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="lf-activity-page">
+    <div class="lf-activity-sheet">
+      <h1 class="lf-activity-title" id="activityTitle">Loading...</h1>
+      <div class="lf-activity-meta" id="activityTime"></div>
+      <div class="lf-activity-image" id="activityImageWrapper" style="display:none;">
+        <img id="activityImage" alt="Activity image" />
+      </div>
+      <div class="lf-activity-content" id="activityContent"></div>
+      <div class="lf-activity-empty" id="activityEmpty" style="display:none;">
+        <p><span class="fa-regular fa-circle-question"></span></p>
+        <p>Activity not found.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/uikit.min.js"></script>
+  <script src="js/uikit-icons.min.js"></script>
+  <script src="js/fontawesome.all.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function getQueryParam(name) {
+      var search = window.location.search || "";
+      if (!search) return null;
+      var params = search.substring(1).split("&");
+      for (var i = 0; i < params.length; i++) {
+        var pair = params[i].split("=");
+        if (decodeURIComponent(pair[0]) === name) {
+          return pair.length > 1 ? decodeURIComponent(pair[1]) : "";
+        }
+      }
+      return null;
+    }
+
+    function renderActivityDetail() {
+      if (!window.LFApp || !LFApp.getActivities) {
+        return;
+      }
+      var id = getQueryParam("id");
+      var titleEl = document.getElementById("activityTitle");
+      var timeEl = document.getElementById("activityTime");
+      var imgWrapper = document.getElementById("activityImageWrapper");
+      var imgEl = document.getElementById("activityImage");
+      var contentEl = document.getElementById("activityContent");
+      var emptyEl = document.getElementById("activityEmpty");
+
+      if (!id) {
+        titleEl.textContent = "Activity detail";
+        contentEl.textContent = "Missing activity id in URL.";
+        emptyEl.style.display = "block";
+        return;
+      }
+
+      if (LFApp.ensureSeedActivities) {
+        LFApp.ensureSeedActivities();
+      }
+
+      var activities = LFApp.getActivities() || [];
+      var act = null;
+      for (var i = 0; i < activities.length; i++) {
+        if (String(activities[i].id) === String(id)) {
+          act = activities[i];
+          break;
+        }
+      }
+
+      if (!act) {
+        titleEl.textContent = "Activity not found";
+        contentEl.textContent = "We couldn't find the activity you requested.";
+        emptyEl.style.display = "block";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      titleEl.textContent = act.title || "Untitled activity";
+      timeEl.textContent = act.time || "";
+
+      if (act.imageData || act.imageName) {
+        var src = act.imageData || ("images/" + act.imageName);
+        imgEl.src = src;
+        imgWrapper.style.display = "block";
+      } else {
+        imgEl.src = "";
+        imgWrapper.style.display = "none";
+      }
+
+      contentEl.textContent = act.content || "";
+    }
+
+    document.addEventListener("DOMContentLoaded", renderActivityDetail);
+  </script>
+</body>
+</html>

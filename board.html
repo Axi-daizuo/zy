@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Campus Lost &amp; Found - Public Board</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/uikit.min.css" />
+  <link rel="stylesheet" href="css/fontawesome.all.css" />
+  <style>
+    body {
+      background: #f3f4f6;
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    }
+    .lf-header {
+      background: #111827;
+      color: #f9fafb;
+      padding: 16px 0;
+    }
+    .lf-header-title {
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lf-header-links a {
+      color: #e5e7eb;
+      font-size: 14px;
+      margin-left: 16px;
+    }
+    .lf-header-links a:hover { color: #ffffff; }
+    .lf-filter {
+      margin-top: 24px;
+    }
+    .lf-empty {
+      text-align: center;
+      padding: 64px 0;
+      color: #6b7280;
+    }
+    .lf-card-status {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .lf-status-lost { color: #b91c1c; }
+    .lf-status-found { color: #15803d; }
+    .lf-status-claimed { color: #1d4ed8; }
+    .lf-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #e5e7eb;
+      color: #374151;
+      gap: 4px;
+    }
+    .lf-card-image {
+      margin-top: 8px;
+    }
+    .lf-card-image img {
+      max-width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      margin-top: 4px;
+    }
+    .lf-activity-modal-overlay {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 1000;
+    }
+    .lf-activity-modal-overlay[hidden] {
+      display: none;
+    }
+    .lf-activity-modal {
+      background: #ffffff;
+      width: 794px;
+      min-height: 1123px;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 24px 32px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.4);
+      border-radius: 4px;
+    }
+    .lf-activity-modal-close {
+      position: absolute;
+      right: 24px;
+      top: 16px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="lf-header">
+    <div class="uk-container uk-flex uk-flex-middle uk-flex-between">
+      <div class="lf-header-title">
+        <span class="fa-solid fa-bell"></span>
+        <span>Campus Lost &amp; Found Board</span>
+      </div>
+      <div class="lf-header-links">
+        <a href="about.html" class="uk-link-reset"><span class="fa-solid fa-circle-info"></span> About Us</a>
+        <a href="login.html" class="uk-link-reset" style="margin-left: 24px;"><span class="fa-solid fa-lock"></span> Admin login</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="uk-container uk-margin-large-top">
+    <div class="uk-flex uk-flex-between uk-flex-middle">
+      <h2 class="uk-heading-small">Latest lost &amp; found items</h2>
+      <ul class="uk-subnav uk-subnav-pill lf-filter" id="filterNav">
+        <li class="uk-active" data-status="all"><a href="#">All</a></li>
+        <li data-status="Lost"><a href="#">Lost</a></li>
+        <li data-status="Found"><a href="#">Found</a></li>
+        <li data-status="Claimed"><a href="#">Claimed</a></li>
+      </ul>
+    </div>
+
+    <div id="itemsGrid" class="uk-child-width-1-1 uk-child-width-1-2@m uk-child-width-1-3@l uk-grid-small uk-grid-match" uk-grid></div>
+    <div id="emptyState" class="lf-empty" hidden>
+      <p><span class="fa-regular fa-circle-question"></span></p>
+      <p>No items match the current filter.</p>
+    </div>
+  </div>
+
+  <div class="uk-container uk-margin-large-top">
+    <div class="uk-flex uk-flex-between uk-flex-middle">
+      <h2 class="uk-heading-small">Campus activities</h2>
+    </div>
+    <div id="activitiesList" class="uk-margin-top uk-child-width-1-1 uk-child-width-1-2@m uk-grid-small uk-grid-match" uk-grid></div>
+    <div id="activitiesEmpty" class="lf-empty" hidden>
+      <p><span class="fa-regular fa-circle-question"></span></p>
+      <p>No campus activities yet.</p>
+    </div>
+  </div>
+
+  <div class="uk-container uk-margin-large-top">
+    <div class="uk-flex uk-flex-between uk-flex-middle">
+      <h2 class="uk-heading-small">Campus notices</h2>
+    </div>
+    <div id="noticesList" class="uk-margin-top"></div>
+    <div id="noticesEmpty" class="lf-empty" hidden>
+      <p><span class="fa-regular fa-circle-question"></span></p>
+      <p>No campus notices yet.</p>
+    </div>
+  </div>
+
+  <div class="lf-activity-modal-overlay" id="activityModal" hidden>
+    <div class="lf-activity-modal uk-position-relative">
+      <button type="button" id="activityModalClose" class="lf-activity-modal-close"><span class="fa-solid fa-xmark"></span></button>
+      <h3 class="uk-heading-small" id="activityModalTitle"></h3>
+      <div class="uk-text-meta uk-margin-small-top" id="activityModalTime"></div>
+      <div class="lf-card-image uk-margin-top" id="activityModalImageWrapper" style="display:none;">
+        <img id="activityModalImage" alt="Activity image" />
+      </div>
+      <div class="uk-margin-top" id="activityModalContent"></div>
+    </div>
+  </div>
+
+  <script src="js/uikit.min.js"></script>
+  <script src="js/uikit-icons.min.js"></script>
+  <script src="js/fontawesome.all.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function createStatusClass(status) {
+      if (status === "Found") return "lf-status-found";
+      if (status === "Claimed") return "lf-status-claimed";
+      return "lf-status-lost";
+    }
+
+    function createIconClass(category) {
+      var c = (category || "").toLowerCase();
+      if (c.indexOf("bag") !== -1 || c.indexOf("backpack") !== -1) return "fa-bag-shopping";
+      if (c.indexOf("phone") !== -1) return "fa-mobile-screen";
+      if (c.indexOf("laptop") !== -1 || c.indexOf("computer") !== -1) return "fa-laptop";
+      if (c.indexOf("card") !== -1 || c.indexOf("id") !== -1) return "fa-id-card";
+      return "fa-circle-info";
+    }
+
+    function renderItems(statusFilter) {
+      LFApp.ensureSeedItems();
+      var items = LFApp.getItems();
+      var grid = document.getElementById("itemsGrid");
+      var emptyState = document.getElementById("emptyState");
+      grid.innerHTML = "";
+      var filtered = [];
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        if (statusFilter && statusFilter !== "all" && item.status !== statusFilter) {
+          continue;
+        }
+        filtered.push(item);
+        var iconClass = createIconClass(item.category);
+        var statusClass = createStatusClass(item.status);
+        var imageHtml = "";
+        if (item.imageData || item.imageName) {
+          var src = item.imageData || ("images/" + item.imageName);
+          imageHtml =
+            '  <div class="lf-card-image">' +
+            '    <img src="' + src + '" alt="Item image" />' +
+            '  </div>';
+        }
+        var card = document.createElement("div");
+        card.innerHTML =
+          '<div class="uk-card uk-card-default uk-card-hover uk-card-body">' +
+          '  <div class="uk-flex uk-flex-middle uk-margin-small-bottom">' +
+          '    <span class="fa-solid ' + iconClass + '" style="font-size:20px;margin-right:8px;"></span>' +
+          '    <div>' +
+          '      <div class="uk-text-bold">' + (item.title || "Untitled item") + '</div>' +
+          '      <div class="lf-card-status ' + statusClass + '">' + (item.status || "Unknown") + '</div>' +
+          '    </div>' +
+          '  </div>' +
+          '  <p class="uk-text-small">' + (item.description || "No description provided.") + '</p>' +
+          imageHtml +
+          '  <div class="uk-margin-small-top uk-flex uk-flex-between uk-flex-middle">' +
+          '    <span class="lf-badge"><span class="fa-regular fa-clock"></span>' + (item.dateLost || "Unknown date") + '</span>' +
+          '    <span class="uk-text-meta"><span class="fa-solid fa-location-dot"></span> ' + (item.location || "Unknown location") + '</span>' +
+          '  </div>' +
+          '  <div class="uk-margin-small-top uk-text-meta">Contact: ' + (item.contact || "Not provided") + '</div>' +
+          '</div>';
+        grid.appendChild(card);
+      }
+      emptyState.hidden = filtered.length > 0;
+    }
+
+    function renderActivities() {
+      if (!LFApp.getActivities) {
+        return;
+      }
+      if (LFApp.ensureSeedActivities) {
+        LFApp.ensureSeedActivities();
+      }
+      var activities = LFApp.getActivities() || [];
+      var grid = document.getElementById("activitiesList");
+      var empty = document.getElementById("activitiesEmpty");
+      grid.innerHTML = "";
+      if (!activities.length) {
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+      activities = activities.slice().sort(function (a, b) {
+        var at = a.time || "";
+        var bt = b.time || "";
+        return bt.localeCompare(at);
+      });
+      for (var i = 0; i < activities.length; i++) {
+        var act = activities[i];
+        var imageHtml = "";
+        if (act.imageData || act.imageName) {
+          var src = act.imageData || ("images/" + act.imageName);
+          imageHtml =
+            '  <div class="lf-card-image uk-margin-top">' +
+            '    <img src="' + src + '" alt="Activity image" />' +
+            '  </div>';
+        }
+        var card = document.createElement("div");
+        card.innerHTML =
+          '<div class="uk-card uk-card-default uk-card-hover uk-card-body">' +
+          '  <div class="uk-flex uk-flex-between uk-flex-middle">' +
+          '    <div>' +
+          '      <div class="uk-text-bold"><span class="fa-solid fa-calendar-days"></span> ' + (act.title || "Untitled activity") + '</div>' +
+          '      <div class="uk-text-meta uk-margin-small-top">' + (act.time || "") + '</div>' +
+          '    </div>' +
+          '    <a class="uk-button uk-button-text lf-activity-view" href="activity.html?id=' + act.id + '">View</a>' +
+          '  </div>' +
+          imageHtml +
+          '</div>';
+        grid.appendChild(card);
+      }
+    }
+
+    function openActivityModal(id) {
+      if (!LFApp.getActivities) {
+        return;
+      }
+      var activities = LFApp.getActivities() || [];
+      var act = null;
+      for (var i = 0; i < activities.length; i++) {
+        if (String(activities[i].id) === String(id)) {
+          act = activities[i];
+          break;
+        }
+      }
+      if (!act) return;
+      var overlay = document.getElementById("activityModal");
+      var titleEl = document.getElementById("activityModalTitle");
+      var timeEl = document.getElementById("activityModalTime");
+      var imgWrapper = document.getElementById("activityModalImageWrapper");
+      var imgEl = document.getElementById("activityModalImage");
+      var contentEl = document.getElementById("activityModalContent");
+      titleEl.textContent = act.title || "Untitled activity";
+      timeEl.textContent = act.time || "";
+      if (act.imageData || act.imageName) {
+        var src = act.imageData || ("images/" + act.imageName);
+        imgEl.src = src;
+        imgWrapper.style.display = "block";
+      } else {
+        imgEl.src = "";
+        imgWrapper.style.display = "none";
+      }
+      contentEl.textContent = act.content || "";
+      overlay.removeAttribute("hidden");
+      overlay.style.display = "flex";
+    }
+
+    function closeActivityModal() {
+      var overlay = document.getElementById("activityModal");
+      overlay.setAttribute("hidden", "hidden");
+      overlay.style.display = "none";
+    }
+
+    function renderNotices() {
+      if (!LFApp.getNotices) {
+        return;
+      }
+      if (LFApp.ensureSeedNotices) {
+        LFApp.ensureSeedNotices();
+      }
+      var notices = LFApp.getNotices() || [];
+      var list = document.getElementById("noticesList");
+      var empty = document.getElementById("noticesEmpty");
+      list.innerHTML = "";
+      if (!notices.length) {
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+      notices = notices.slice().sort(function (a, b) {
+        var at = a.publishTime || "";
+        var bt = b.publishTime || "";
+        return bt.localeCompare(at);
+      });
+      for (var i = 0; i < notices.length; i++) {
+        var n = notices[i];
+        var card = document.createElement("div");
+        card.className = "uk-card uk-card-default uk-card-small uk-margin-small-bottom";
+        card.innerHTML =
+          '<div class="uk-card-body">' +
+          '  <div class="uk-flex uk-flex-between uk-flex-middle">' +
+          '    <div>' +
+          '      <div class="uk-text-bold"><span class="fa-solid fa-bullhorn"></span> ' + (n.title || "Untitled notice") + '</div>' +
+          '      <div class="uk-text-small uk-margin-small-top">' + (n.content || "No content provided.") + '</div>' +
+          '    </div>' +
+          '    <div class="uk-text-meta"><span class="fa-regular fa-clock"></span> ' + (n.publishTime || "") + '</div>' +
+          '  </div>' +
+          '</div>';
+        list.appendChild(card);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var filterNav = document.getElementById("filterNav");
+      renderItems("all");
+      renderActivities();
+      renderNotices();
+      filterNav.addEventListener("click", function (e) {
+        if (e.target.tagName.toLowerCase() === "a") {
+          e.preventDefault();
+          var li = e.target.parentNode;
+          var status = li.getAttribute("data-status");
+          var items = filterNav.querySelectorAll("li");
+          for (var i = 0; i < items.length; i++) {
+            items[i].classList.remove("uk-active");
+          }
+          li.classList.add("uk-active");
+          renderItems(status);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
